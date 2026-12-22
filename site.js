@@ -103,6 +103,7 @@ const names = ['World Tokens','Action-only baseline'];
 let task = 'banana', camera = 'head', auto = !reduced.matches && !navigator.connection?.saveData;
 let visible = false, loaded = false, playing = false, generation = 0;
 let pendingPosition = 0;
+let startTimer;
 const duration = () => Math.max(...videos.map(v => v.duration || 0));
 const position = () => Math.max(...videos.map(v => v.currentTime || 0));
 const timestamp = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2,'0');
@@ -128,6 +129,7 @@ function setPlaying(state) {
 }
 function stop() {
   generation++;
+  clearTimeout(startTimer);
   videos.forEach(v => v.pause());
   setPlaying(false);
 }
@@ -136,11 +138,27 @@ function start() {
   if (videos.every(v => v.ended)) seek(0);
   const request = ++generation;
   setPlaying(true);
+  clearTimeout(startTimer);
+  // Wait for both decoders on a cold load. Some mobile browsers only
+  // buffer after play() is called, so fall back to a direct start.
+  if (videos.every(v => v.readyState >= 3)) playPair(request);
+  else startTimer = setTimeout(() => playPair(request), 2500);
+}
+function playPair(request) {
+  if (request !== generation || !playing) return;
+  clearTimeout(startTimer);
+  startTimer = undefined;
   const promises = videos.filter(v => !v.ended).map(v => {
     v.playbackRate = Number(speed.value);
     return v.play();
   });
-  Promise.all(promises).catch(() => { if (request === generation) stop(); });
+  Promise.all(promises).then(() => {
+    if (request !== generation || videos.some(v => v.ended)) return;
+    const earliest = Math.min(...videos.map(v => v.currentTime));
+    for (const v of videos) {
+      if (v.currentTime - earliest > .12) v.currentTime = earliest;
+    }
+  }).catch(() => { if (request === generation) stop(); });
 }
 function loadPair(fraction = 0) {
   stop();
@@ -170,6 +188,9 @@ for (const v of videos) {
       if (pendingPosition) seek(pendingPosition);
       refresh();
     }
+  });
+  v.addEventListener('canplay', () => {
+    if (playing && startTimer && videos.every(clip => clip.readyState >= 3)) playPair(generation);
   });
   v.addEventListener('timeupdate', refresh);
   v.addEventListener('ended', () => {
