@@ -25,8 +25,8 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/geist.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/reader.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/reader-italic.woff2">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="site.js?v=4"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="site.js?v=5"></script>
 </head>
 <body>
 <svg class="icons" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -84,19 +84,23 @@
     <div class="stats" aria-label="Key results">
       <a href="#results" data-benchmark="libero">
         <span class="metric"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5"/></svg>LIBERO</span>
-        <span class="score">98.2<small>%</small><span class="gain" title="Gain over action-only baseline in percentage points">+1.3 pp</span></span>
+        <span class="score">98.2<small>%</small></span>
       </a>
       <a href="#results" data-benchmark="plus">
         <span class="metric"><svg viewBox="0 0 24 24"><path d="M11 2 20 7v10l-9 5-9-5V7ZM11 22V12L2 7m9 5 4-2.3M18 2v6m-3-3h6"/></svg>LIBERO-Plus</span>
-        <span class="score">75.3<small>%</small><span class="gain" title="Gain over action-only baseline in percentage points">+6.2 pp</span></span>
+        <span class="score">75.3<small>%</small></span>
       </a>
       <a href="#results" data-benchmark="simpler">
         <span class="metric"><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>SIMPLER · WidowX</span>
-        <span class="score">71.5<small>%</small><span class="gain" title="Gain over action-only baseline in percentage points">+4.8 pp</span></span>
+        <span class="score">71.5<small>%</small></span>
       </a>
-      <a href="#method" data-stage-link="deploy">
+      <a href="#results" data-benchmark="real">
+        <span class="metric"><svg viewBox="0 0 24 24"><path d="M7 21h10M12 17v4M8 13l4-8 4 5 3-2"/><circle cx="12" cy="5" r="2"/><circle cx="8" cy="13" r="2"/></svg>Real robot · R1 Pro</span>
+        <span class="score">76.0<small>%</small></span>
+      </a>
+      <a href="#results" data-benchmark="latency">
         <span class="metric"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.3"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-2 2-2"/></svg>Latency per chunk</span>
-        <span class="score">62<small>ms</small><span class="unit">8 actions</span></span>
+        <span class="score">62<small>ms</small></span>
       </a>
     </div>
   </section>
@@ -185,10 +189,10 @@
       </div>
       <div class="demo-nav">
         <div class="task-select"><div class="mini">Pick and place</div><div role="group" aria-label="Fruit to pick" class="task-list">
+          <button data-task="strawberry" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 7c-6-1-10 1-7.5 6C6 18 9 22 12 22s6-4 8.5-9C23 8 18 6 13 7m-1 0L8 9m4-2 4 2M12 7l-2-5m2 5L6 4m6 3 5-4M8 12v.5m4-1v.5m4 0v.5m-6 3v.5m4-.5v.5"/></svg>Strawberry</button>
           <button data-task="banana" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3h3l.5 4.5c4.8 8.8-6.3 17.6-16 12.3l.4-2.1c7 .7 13.6-5.7 13.1-10.5Z"/><path d="M7 19C13 18 17 15 18 10"/></svg>Banana</button>
-          <button data-task="mango" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 6c-3-1-7 .3-8.4 4S6 15 3.6 17c-1 1-.6 3 2.4 4 7 2.2 16-3 15-10-.2-2.5-2.2-4.5-5-5Zm1-1 1-3m-3 3C13 1 8 1 6 2c2 4 5 5 9 3Z"/></svg>Mango</button>
-          <button data-task="strawberry" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 7c-6-1-10 1-7.5 6C6 18 9 22 12 22s6-4 8.5-9C23 8 18 6 13 7m-1 0L8 9m4-2 4 2M12 7l-2-5m2 5L6 4m6 3 5-4M8 12v.5m4-1v.5m4 0v.5m-6 3v.5m4-.5v.5"/></svg>Strawberry</button>
           <button data-task="lemon" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 4c-6-.3-13 4-13 12-2 2-.8 5 2.5 4.5C13 21.2 21 16 20 8c2.7-3.2.5-6-3-4ZM8 13q1-3 4-4"/></svg>Lemon</button>
+          <button data-task="mango" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 6c-3-1-7 .3-8.4 4S6 15 3.6 17c-1 1-.6 3 2.4 4 7 2.2 16-3 15-10-.2-2.5-2.2-4.5-5-5Zm1-1 1-3m-3 3C13 1 8 1 6 2c2 4 5 5 9 3Z"/></svg>Mango</button>
         </div>
         </div>
         <div class="switch" id="cameras" role="group" aria-label="Camera view">
@@ -201,11 +205,17 @@
       <figure id="player" data-view="head">
         <div class="screens">
           <div>
-            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/ours-mango.jpg?v=4" aria-label="World Tokens, mango, head camera"></video></div>
+            <div class="screen">
+              <video playsinline muted preload="none" poster="assets/demos/ours-strawberry.jpg?v=5" aria-label="World Tokens, strawberry, head camera"></video>
+              <button type="button" class="rate-badge" aria-label="Cycle playback speed" title="Click to cycle playback speed">3×</button>
+            </div>
             <div class="video-label"><b>World Tokens</b><span class="outcome">Success</span></div>
           </div>
           <div>
-            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/base-mango.jpg?v=4" aria-label="Action-only baseline, mango, head camera"></video></div>
+            <div class="screen">
+              <video playsinline muted preload="none" poster="assets/demos/base-strawberry.jpg?v=5" aria-label="Action-only baseline, strawberry, head camera"></video>
+              <span class="rate-badge" aria-hidden="true">3×</span>
+            </div>
             <div class="video-label"><b>Action-only baseline</b><span class="outcome">Failure</span></div>
           </div>
         </div>
@@ -213,13 +223,13 @@
           <button id="toggle" class="icon-button" aria-label="Play videos"><svg><use href="#play"/></svg></button>
           <button id="reset" class="icon-button" aria-label="Restart videos"><svg><use href="#restart"/></svg></button>
           <input aria-label="Position in videos" type="range" min="0" max="1000" value="0" id="progress">
-          <output id="time" for="progress">0:00 / 0:24</output>
-          <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
+          <output id="time" for="progress">0:00 / 0:32</output>
+          <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option></select>
           <button class="icon-button" aria-label="Full screen" id="full"><svg><use href="#expand"/></svg></button>
         </div>
       </figure>
       <div class="footnote"><p id="demoNote" aria-live="polite"></p><a class="link" href="#results" data-benchmark="real">All results ↓</a></div>
-      <noscript><p>Play the mango trial with <a href="assets/demos/ours-mango.mp4?v=4">World Tokens</a> or the <a href="assets/demos/base-mango.mp4?v=4">baseline</a>.</p></noscript>
+      <noscript><p>Play the strawberry trial with <a href="assets/demos/ours-strawberry.mp4?v=5">World Tokens</a> or the <a href="assets/demos/base-strawberry.mp4?v=5">baseline</a>.</p></noscript>
       </div>
     </div>
   </section>
@@ -233,6 +243,8 @@
         <button data-suite="libero" aria-pressed="false">LIBERO</button>
         <button data-suite="simpler" aria-pressed="false">SIMPLER</button>
         <button data-suite="real" aria-pressed="false">R1 Pro</button>
+        <button data-suite="latency" aria-pressed="false">Latency</button>
+        <button data-suite="ablation" aria-pressed="false">Ablations</button>
         <a href="#robotwin">RoboTwin 2.0 ↓</a>
       </div>
     </div>
@@ -305,19 +317,22 @@
       <div class="kicker">04 <span>/</span> Attention</div>
       <h2 id="analysis-title">Where the robot <em>looks.</em></h2>
       <p>In this LIBERO-Long episode, the robot must put two cans in a basket. Step through the sequence to see how the strongest attention on the target shifts from the alphabet soup to the basket, then to the tomato sauce.</p>
-      <div class="timeline" role="group" aria-label="Step in the episode">
-        <button aria-pressed="true" data-step="0">01</button>
-        <button aria-pressed="false" data-step="1">02</button>
-        <button aria-pressed="false" data-step="2">03</button>
-        <button aria-pressed="false" data-step="3">04</button>
-        <button aria-pressed="false" data-step="4">05</button>
+      <div class="timeline-bar">
+        <button type="button" id="attnPlay" class="icon-button attn-play" aria-label="Pause step animation" aria-pressed="true"><svg><use href="#pause"/></svg></button>
+        <div class="timeline" role="group" aria-label="Step in the episode">
+          <button aria-pressed="true" data-step="0">01</button>
+          <button aria-pressed="false" data-step="1">02</button>
+          <button aria-pressed="false" data-step="2">03</button>
+          <button aria-pressed="false" data-step="3">04</button>
+          <button aria-pressed="false" data-step="4">05</button>
+        </div>
       </div>
       <div class="phase" aria-live="polite">Approaching the alphabet soup</div>
     </div>
     <figure class="maps">
       <div class="map-row">
-        <div><img width="224" height="224" src="assets/attention/ours-0.webp" alt="World Tokens attention on the soup can" loading="lazy"><div><b>World Tokens</b><span>67.3%</span></div></div>
-        <div><img width="224" height="224" src="assets/attention/ab-0.webp" alt="Attention without video training" loading="lazy"><div><b>Without video loss</b><span>9.2%</span></div></div>
+        <div><img width="224" height="224" src="assets/attention/ours-0.webp" alt="World Tokens attention on the soup can" loading="lazy"><div><b>World Tokens</b><span>67.3%</span></div><div class="attn-meter" aria-hidden="true"><i style="width:67.3%"></i></div></div>
+        <div><img width="224" height="224" src="assets/attention/ab-0.webp" alt="Attention without video training" loading="lazy"><div><b>Without video loss</b><span>9.2%</span></div><div class="attn-meter muted" aria-hidden="true"><i style="width:9.2%"></i></div></div>
       </div>
       <figcaption>Both models keep the World Adapter. For each step, we select the map that gives the target the largest share of attention and report that share. Warmer colors indicate more attention on a shared scale.</figcaption>
     </figure>
