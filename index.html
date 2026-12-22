@@ -25,8 +25,8 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/geist.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/reader.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/reader-italic.woff2">
-  <link rel="stylesheet" href="style.css?v=5">
-  <script defer src="site.js?v=5"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script defer src="site.js?v=6"></script>
 </head>
 <body>
 <svg class="icons" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -52,7 +52,6 @@
       <a href="#method">Method</a>
       <a href="#demos">Demos</a>
       <a href="#results">Results</a>
-      <a href="#analysis">Attention</a>
     </nav>
     <a class="button cite" href="#citation"><svg><use href="#quote"/></svg>Cite</a>
     <button id="navToggle" class="icon-button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false"><svg><use href="#menu"/></svg></button>
@@ -312,35 +311,9 @@
     </article>
   </section>
 
-  <section class="wrap analysis" aria-labelledby="analysis-title" id="analysis">
-    <div class="analysis-copy">
-      <div class="kicker">04 <span>/</span> Attention</div>
-      <h2 id="analysis-title">Where the robot <em>looks.</em></h2>
-      <p>In this LIBERO-Long episode, the robot must put two cans in a basket. Step through the sequence to see how the strongest attention on the target shifts from the alphabet soup to the basket, then to the tomato sauce.</p>
-      <div class="timeline-bar">
-        <button type="button" id="attnPlay" class="icon-button attn-play" aria-label="Pause step animation" aria-pressed="true"><svg><use href="#pause"/></svg></button>
-        <div class="timeline" role="group" aria-label="Step in the episode">
-          <button aria-pressed="true" data-step="0">01</button>
-          <button aria-pressed="false" data-step="1">02</button>
-          <button aria-pressed="false" data-step="2">03</button>
-          <button aria-pressed="false" data-step="3">04</button>
-          <button aria-pressed="false" data-step="4">05</button>
-        </div>
-      </div>
-      <div class="phase" aria-live="polite">Approaching the alphabet soup</div>
-    </div>
-    <figure class="maps">
-      <div class="map-row">
-        <div><img width="224" height="224" src="assets/attention/ours-0.webp" alt="World Tokens attention on the soup can" loading="lazy"><div><b>World Tokens</b><span>67.3%</span></div><div class="attn-meter" aria-hidden="true"><i style="width:67.3%"></i></div></div>
-        <div><img width="224" height="224" src="assets/attention/ab-0.webp" alt="Attention without video training" loading="lazy"><div><b>Without video loss</b><span>9.2%</span></div><div class="attn-meter muted" aria-hidden="true"><i style="width:9.2%"></i></div></div>
-      </div>
-      <figcaption>Both models keep the World Adapter. For each step, we select the map that gives the target the largest share of attention and report that share. Warmer colors indicate more attention on a shared scale.</figcaption>
-    </figure>
-  </section>
-
   <section class="section wrap citation" id="citation" aria-labelledby="citation-title">
     <div>
-      <div class="kicker">05 <span>/</span> Citation</div>
+      <div class="kicker">04 <span>/</span> Citation</div>
       <h2 id="citation-title">Cite this <em>work.</em></h2>
       <a class="link" href="https://arxiv.org/abs/2608.09730" rel="noopener" target="_blank">arXiv:2608.09730 <svg><use href="#arrow"/></svg></a>
     </div>
