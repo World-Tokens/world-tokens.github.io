@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>World Tokens — Enhancing Embodied Policies with Training-Time World Modeling</title>
-  <meta name="description" content="World Tokens trains robots to predict future scenes and choose actions through the same 256 tokens. Explore the architecture, real robot videos, and benchmark results.">
+  <meta name="description" content="World Tokens trains robots to predict future scenes and choose actions through a shared set of world tokens. Explore the architecture, real robot videos, and benchmark results.">
   <link rel="canonical" href="https://world-tokens.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="World Tokens">
@@ -64,7 +64,7 @@
         <div class="kicker">Robot Learning <span>/</span> 2026</div>
         <h1 id="title">World <em>Tokens</em></h1>
         <p class="subtitle">Enhancing Embodied Policies<br>with Training-Time World Modeling</p>
-        <p class="summary">During training, <strong>256 world tokens</strong> connect video prediction to action selection. At deployment, the robot acts without the video model.</p>
+        <p class="summary">During training, a fixed set of <strong>world tokens</strong> connects video prediction to action selection. At deployment, the robot acts without the video model.</p>
         <div class="byline">
           <div class="authors"><span>Qu Tang</span> <span>Benhui Zhuang</span> <span>Bo Yuan<sup title="Corresponding author" aria-label="Corresponding author">†</sup></span> <span>Xue Yu</span> <span>Longteng Guo</span> <span>Junlan Feng</span></div>
           <div class="orgs">JIUTIAN Research <i></i> Zhongguancun Academy</div>
@@ -149,7 +149,7 @@
               <g class="sheets"><use href="#sheet" y="45"/><use href="#sheet" y="23"/><use href="#sheet"/></g>
             </svg>
           </div>
-          <div><b>World Adapter</b><small>256 world tokens</small></div>
+          <div><b>World Adapter</b><small>Learned world tokens</small></div>
         </div>
         <div class="fork" aria-hidden="true"><i></i><i class="video-branch"></i></div>
         <div class="outputs">
