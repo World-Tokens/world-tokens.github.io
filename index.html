@@ -25,8 +25,8 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/geist.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/reader.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/reader-italic.woff2">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="site.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="site.js?v=3"></script>
 </head>
 <body>
 <svg class="icons" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -65,6 +65,7 @@
         <div class="kicker">Robot Learning <span>/</span> 2026</div>
         <h1 id="title">World <em>Tokens</em></h1>
         <p class="subtitle">Enhancing Embodied Policies<br>with Training-Time World Modeling</p>
+        <p class="summary">During training, <strong>256 world tokens</strong> connect video prediction to action selection. At deployment, the robot acts without the video model.</p>
         <div class="byline">
           <div class="authors"><span>Qu Tang</span> <span>Benhui Zhuang</span> <span>Bo Yuan<sup title="Corresponding author" aria-label="Corresponding author">†</sup></span> <span>Xue Yu</span> <span>Longteng Guo</span> <span>Junlan Feng</span></div>
           <div class="orgs">JIUTIAN Research <i></i> Zhongguancun Academy</div>
@@ -80,19 +81,31 @@
         <div class="dust"></div>
       </div>
     </div>
-    <dl class="stats" aria-label="Key results">
-      <div><dt><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5"/></svg>LIBERO</dt><dd>98.2<span>%</span></dd></div>
-      <div><dt><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>SIMPLER · WidowX</dt><dd>71.5<span>%</span></dd></div>
-      <div><dt><svg viewBox="0 0 24 24"><path d="M3 21h12m-10 0 2-6h4l2 6M8 10l-1 5m4 0 .6-5m1.7-3H18m-5.4-3L19 4l1 3m-2 0-2 3 2 2m2-5 2 3-1 2"/><circle cx="9" cy="6" r="4"/><circle cx="9" cy="6" r=".8"/></svg>Real Robot · R1 Pro</dt><dd>76.0<span>%</span></dd></div>
-      <div><dt><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.3"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-2 2-2"/></svg>Latency per chunk</dt><dd>62<span>ms</span></dd></div>
-    </dl>
+    <div class="stats" aria-label="Key results">
+      <a href="#results" data-benchmark="libero">
+        <span class="metric"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5"/></svg>LIBERO</span>
+        <span class="score">98.2<small>%</small><span class="gain" title="Gain over action-only baseline in percentage points">+1.3 pp</span></span>
+      </a>
+      <a href="#results" data-benchmark="plus">
+        <span class="metric"><svg viewBox="0 0 24 24"><path d="M11 2 20 7v10l-9 5-9-5V7ZM11 22V12L2 7m9 5 4-2.3M18 2v6m-3-3h6"/></svg>LIBERO-Plus</span>
+        <span class="score">75.3<small>%</small><span class="gain" title="Gain over action-only baseline in percentage points">+6.2 pp</span></span>
+      </a>
+      <a href="#results" data-benchmark="simpler">
+        <span class="metric"><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>SIMPLER · WidowX</span>
+        <span class="score">71.5<small>%</small><span class="gain" title="Gain over action-only baseline in percentage points">+4.8 pp</span></span>
+      </a>
+      <a href="#method" data-stage-link="deploy">
+        <span class="metric"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.3"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-2 2-2"/></svg>Latency per chunk</span>
+        <span class="score">62<small>ms</small><span class="unit">8 actions</span></span>
+      </a>
+    </div>
   </section>
 
   <section class="wrap section" id="method" aria-labelledby="method-title">
     <div class="kicker">01 <span>/</span> Method</div>
     <div class="heading">
       <h2 id="method-title">Learning to act by<br>predicting <em>what’s next.</em></h2>
-      <p>How can a robot learn from video prediction without generating video every time it moves? The World Adapter turns camera views and an instruction into <strong>256 world tokens</strong>. A video model helps shape those tokens during training, then we remove it for deployment.</p>
+      <p>The World Adapter turns camera views and an instruction into a fixed set of tokens. The action expert has <strong>no other path</strong> to that information. Predicting how the scene changes therefore trains the very features the robot uses to act.</p>
     </div>
     <figure class="architecture">
       <div class="diagram-head">
@@ -168,67 +181,140 @@
       <div class="kicker">02 <span>/</span> Real robot demos</div>
       <div class="heading">
         <h2 id="demo-title">On the <em>R1 Pro.</em></h2>
-        <p>The Galaxea R1 Pro gets the same instruction and starting layout in each pair. Choose a fruit to compare attempts, or switch to the wrist camera for a closer look.</p>
+        <p>Each pair starts with the same instruction and layout. Watch the Galaxea R1 Pro from the wrist or head camera. Use “Review failure” to see where the baseline misses.</p>
       </div>
       <div class="demo-nav">
         <div class="task-select"><div class="mini">Pick and place</div><div role="group" aria-label="Fruit to pick" class="task-list">
-          <button data-task="banana" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3h3l.5 4.5c4.8 8.8-6.3 17.6-16 12.3l.4-2.1c7 .7 13.6-5.7 13.1-10.5Z"/><path d="M7 19C13 18 17 15 18 10"/></svg>Banana</button>
-          <button data-task="mango" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 6c-3-1-7 .3-8.4 4S6 15 3.6 17c-1 1-.6 3 2.4 4 7 2.2 16-3 15-10-.2-2.5-2.2-4.5-5-5Zm1-1 1-3m-3 3C13 1 8 1 6 2c2 4 5 5 9 3Z"/></svg>Mango</button>
+          <button data-task="banana" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3h3l.5 4.5c4.8 8.8-6.3 17.6-16 12.3l.4-2.1c7 .7 13.6-5.7 13.1-10.5Z"/><path d="M7 19C13 18 17 15 18 10"/></svg>Banana</button>
+          <button data-task="mango" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 6c-3-1-7 .3-8.4 4S6 15 3.6 17c-1 1-.6 3 2.4 4 7 2.2 16-3 15-10-.2-2.5-2.2-4.5-5-5Zm1-1 1-3m-3 3C13 1 8 1 6 2c2 4 5 5 9 3Z"/></svg>Mango</button>
           <button data-task="strawberry" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 7c-6-1-10 1-7.5 6C6 18 9 22 12 22s6-4 8.5-9C23 8 18 6 13 7m-1 0L8 9m4-2 4 2M12 7l-2-5m2 5L6 4m6 3 5-4M8 12v.5m4-1v.5m4 0v.5m-6 3v.5m4-.5v.5"/></svg>Strawberry</button>
           <button data-task="lemon" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 4c-6-.3-13 4-13 12-2 2-.8 5 2.5 4.5C13 21.2 21 16 20 8c2.7-3.2.5-6-3-4ZM8 13q1-3 4-4"/></svg>Lemon</button>
         </div>
         </div>
         <div class="switch" id="cameras" role="group" aria-label="Camera view">
-          <button data-view="head" aria-pressed="true">Head camera</button>
-          <button data-view="wrist" aria-pressed="false">Wrist camera</button>
+          <button data-view="head" aria-pressed="false">Head camera</button>
+          <button data-view="wrist" aria-pressed="true">Wrist camera</button>
         </div>
       </div>
       </div>
       <div class="demo-content">
-      <figure id="player" data-view="head">
+      <figure id="player" data-view="wrist">
         <div class="screens">
           <div>
-            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/ours-banana.jpg" aria-label="World Tokens, banana, head camera"></video></div>
+            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/ours-mango-wrist.jpg" aria-label="World Tokens, mango, wrist camera"></video></div>
             <div class="video-label"><b>World Tokens</b><span class="outcome">Success</span></div>
           </div>
           <div>
-            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/base-banana.jpg" aria-label="Action-only baseline, banana, head camera"></video></div>
+            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/base-mango-wrist.jpg" aria-label="Action-only baseline, mango, wrist camera"></video></div>
             <div class="video-label"><b>Action-only baseline</b><span class="outcome">Failure</span></div>
           </div>
+        </div>
+        <div class="replay-note">
+          <span id="failureNote"></span>
+          <button class="link" id="review"><svg><use href="#restart"/></svg>Review failure</button>
         </div>
         <div class="controls">
           <button id="toggle" class="icon-button" aria-label="Play videos"><svg><use href="#play"/></svg></button>
           <button id="reset" class="icon-button" aria-label="Restart videos"><svg><use href="#restart"/></svg></button>
           <input aria-label="Position in videos" type="range" min="0" max="1000" value="0" id="progress">
-          <output id="time" for="progress">0:00 / 0:38</output>
-          <select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option></select>
+          <output id="time" for="progress">0:00 / 0:31</output>
+          <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
           <button class="icon-button" aria-label="Full screen" id="full"><svg><use href="#expand"/></svg></button>
         </div>
       </figure>
-      <div class="footnote"><p id="demoNote" aria-live="polite"></p><a class="link" href="#results">All results ↓</a></div>
-      <noscript><p>Play the banana trial with <a href="assets/demos/ours-banana.mp4">World Tokens</a> or the <a href="assets/demos/base-banana.mp4">baseline</a>.</p></noscript>
+      <div class="footnote"><p id="demoNote" aria-live="polite"></p><a class="link" href="#results" data-benchmark="real">All results ↓</a></div>
+      <noscript><p>Play the mango trial with <a href="assets/demos/ours-mango-wrist.mp4">World Tokens</a> or the <a href="assets/demos/base-mango-wrist.mp4">baseline</a>.</p></noscript>
       </div>
     </div>
   </section>
 
+  <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+    <div class="dialog-head"><h3 id="reviewTitle">Baseline replay</h3><button class="icon-button" aria-label="Close replay"><svg><use href="#close"/></svg></button></div>
+    <div class="review-views">
+      <figure><video controls preload="none" playsinline muted aria-label="Baseline from head camera"></video><figcaption>Head camera</figcaption></figure>
+      <figure><video controls preload="none" playsinline muted aria-label="Baseline from wrist camera"></video><figcaption>Wrist camera</figcaption></figure>
+    </div>
+    <p id="reviewText"></p>
+    <div class="review-actions">
+      <button class="button filled" id="ending"><svg><use href="#restart"/></svg>Replay · 0.5×</button>
+      <button class="button" id="freeze">Key frame</button>
+      <button class="button" id="fullTrial">Full trial · 1×</button>
+    </div>
+  </dialog>
   <section class="section wrap" id="results" aria-labelledby="results-title">
-    <div class="kicker">03 <span>/</span> Results</div>
-    <div class="heading">
-      <h2 id="results-title">From simulation<br>to the <em>real world.</em></h2>
-      <p>World Tokens completed <strong>73 of 96 trials</strong> on the R1 Pro, compared with 57 for the action-only baseline. Both policies used the same 2B backbone, training data and optimization schedule.</p>
+    <div class="kicker">03 <span>/</span> Results<a href="#robotwin" class="mobile-rt">RoboTwin 2.0 ↓</a></div>
+    <div class="results-top">
+      <h2 id="results-title">Benchmark <em>results.</em></h2>
+      <div class="results-nav" role="group" aria-label="Choose benchmark">
+        <button data-suite="plus" aria-pressed="true">LIBERO-Plus</button>
+        <button data-suite="libero" aria-pressed="false">LIBERO</button>
+        <button data-suite="simpler" aria-pressed="false">SIMPLER</button>
+        <button data-suite="real" aria-pressed="false">R1 Pro</button>
+        <a href="#robotwin">RoboTwin 2.0 ↓</a>
+      </div>
     </div>
-    <div class="results-nav" role="group" aria-label="Choose benchmark">
-      <button data-suite="real" aria-pressed="true">R1 Pro</button>
-      <button data-suite="libero" aria-pressed="false">LIBERO</button>
-      <button data-suite="plus" aria-pressed="false">LIBERO-Plus</button>
-      <button data-suite="simpler" aria-pressed="false">SIMPLER</button>
-    </div>
-    <figure class="results-figure">
-      <div class="chart-head"><b>Success rate (%)</b><div class="legend"><span>World Tokens</span><span>Action-only baseline</span></div></div>
-      <div id="chart" aria-live="polite"></div>
-      <figcaption id="resultNote"></figcaption>
-    </figure>
+    <div id="chart" aria-live="polite"></div>
     <noscript>World Tokens achieved 98.2% on LIBERO, 75.3% on LIBERO-Plus, 71.5% on SIMPLER-WidowX, and 76.0% on R1 Pro.</noscript>
+
+    <article class="rt" id="robotwin" aria-labelledby="rt-title">
+      <div class="rt-heading">
+        <h3 id="rt-title">RoboTwin <em>2.0</em></h3>
+        <p>We trained a two-arm robot on Clean demonstrations, then added videos without action labels. On randomized scenes, success more than tripled. Each gain compares against World Tokens without the extra video.</p>
+      </div>
+      <div class="rt-panels">
+        <div>
+          <h4>Clean scenes · 50 tasks</h4>
+          <div class="rt-score"><span>60.9<small>%</small></span> <strong>+2.1 pp</strong></div>
+          <p>Up from 58.8% with additional videos from four other robot arms.</p>
+        </div>
+        <div>
+          <h4>Randomized scenes</h4>
+          <div class="rt-score"><span>28.8<small>%</small></span> <strong>+20.1 pp</strong></div>
+          <p>Up from 8.7% after adding videos with randomized layouts and appearance.</p>
+        </div>
+        <div>
+          <h4>Five unseen tasks</h4>
+          <div class="rt-score"><span>28.3<small>%</small></span> <strong>+10.3 pp</strong></div>
+          <p>Up from 18.0% with video of the same robot performing the held-out tasks.</p>
+        </div>
+      </div>
+      <details id="rt-details">
+        <summary>Full RoboTwin success rates <span aria-hidden="true"></span></summary>
+        <div class="rt-tables">
+          <table>
+            <caption>Clean · 50 tasks</caption>
+            <thead><tr><th>Training setup</th><th>Success</th></tr></thead>
+            <tbody>
+              <tr><th>StarVLA</th><td>57.1%</td></tr>
+              <tr><th>Adapter without video loss</th><td>55.6%</td></tr>
+              <tr><th>World Tokens</th><td>58.8%</td></tr>
+              <tr><th>+ Same-robot video</th><td>60.8%</td></tr>
+              <tr><th>+ Other-robot video</th><td class="best">60.9%</td></tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>Randomized · Visual transfer</caption>
+            <thead><tr><th>Training setup</th><th>Success</th></tr></thead>
+            <tbody>
+              <tr><th>StarVLA</th><td>7.7%</td></tr>
+              <tr><th>World Tokens</th><td>8.7%</td></tr>
+              <tr><th>+ Randomized video</th><td class="best">28.8%</td></tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>Clean · Task transfer</caption>
+            <thead><tr><th>Training setup</th><th>Unseen (5)</th><th>Seen (45)</th></tr></thead>
+            <tbody>
+              <tr><th>StarVLA</th><td>16.3%</td><td>58.2%</td></tr>
+              <tr><th>World Tokens</th><td>18.0%</td><td class="best">61.3%</td></tr>
+              <tr><th>+ Same-robot video</th><td class="best">28.3%</td><td>60.2%</td></tr>
+              <tr><th>+ Other-robot video</th><td>24.0%</td><td>60.7%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Each “+” row adds one video source to World Tokens. Only ALOHA AgileX demonstrations in Clean scenes provided action labels. In the transfer split, we withheld action labels for five tasks. Each task had 50 trials per seed across three seeds. These experiments extend arXiv v1.</p>
+      </details>
+    </article>
   </section>
 
   <section class="wrap analysis" aria-labelledby="analysis-title" id="analysis">

@@ -65,7 +65,7 @@ figure.onclick = e => { if (e.target === figure) figure.close(); };
 const suites = {
   real: {
     rows: [['Banana',75,50],['Mango',75,75],['Strawberry',83.3,58.3],['Lemon',70.8,54.2],['Overall',76,59.4]],
-    note: 'Each policy ran 24 trials per fruit, for 96 trials in total. The object positions, basket position and evaluation order varied across trials.'
+    note: 'World Tokens completed 73 of 96 trials. The baseline completed 57. Differences use trial counts before rounding.'
   },
   libero: {
     rows: [['Spatial',99.6,97.6],['Object',98.8,98.8],['Goal',97.4,98.2],['Long',97,92.8],['Average',98.2,96.9]],
@@ -73,34 +73,115 @@ const suites = {
   },
   plus: {
     rows: [['Camera',58.7,49.2],['Robot state',57.1,51.1],['Language',85.6,81.1],['Lighting',94,93.2],['Background',92.5,92.6],['Sensor noise',74.3,57.3],['Layout',75.6,74],['Overall',75.3,69.1]],
-    note: 'Additional evaluation beyond arXiv v1. We tested the LIBERO policy on 10,030 perturbed tasks without further training. The largest gain came under sensor noise.'
+    note: 'Across 10,030 perturbed tasks, the largest gain came under sensor noise (+17.0 points). This zero-shot test extends arXiv v1.'
   },
   simpler: {
     rows: [['Spoon',74,75],['Carrot',85,66.7],['Block',32,29.2],['Eggplant',95,95.8],['Average',71.5,66.7]],
     note: 'SIMPLER visual matching on WidowX. Each task asks the robot to put an object on or inside a target. The matched baseline is an additional evaluation beyond arXiv v1.'
   }
 };
+// The radial axes run from 0 to 100. The LIBERO plot magnifies the
+// 90–100% region, where a full-range polygon would hide the differences.
+function radar(rows) {
+  const point = (i,r) => {
+    const a = 2 * Math.PI * i / rows.length;
+    return [245 + r * Math.sin(a), 174 - r * Math.cos(a)];
+  };
+  const nodes = (scale) => rows.map((row,i) => point(i,scale(row)*1.29).join(',')).join(' ');
+  let shape = '';
+  for (const count of [100,75,50,25]) {
+    shape += '<polygon class="ring" points="'+nodes(()=>count)+'"/>';
+  }
+  rows.forEach((row,i) => {
+    const [x,y] = point(i,129);
+    const [tx,ty] = point(i,147);
+    const align = Math.abs(tx-245)<12 ? 'middle' : tx>245 ? 'start' : 'end';
+    shape += `<path class="spoke" d="M245 174 L${x} ${y}"/>
+      <text class="task-name" data-point="${i}" x="${tx}" y="${ty+5}" text-anchor="${align}">${row[0]}</text>`;
+  });
+  for(const c of [1,2]){
+    shape += `<polygon class="area m${c}" points="${nodes(row=>row[c])}"/>`;
+  }
+  for (const v of [25,50,75,100]) shape += `<text class="tick" text-anchor="end" x="${245-v*.48}" y="${178-v*1.13}">${v}</text>`;
+  return shape + rows.map((row,i)=>[2,1].map(c=>{
+    const [x,y]=point(i,row[c]*1.29);
+    return `<circle class="point m${c}" data-point="${i}" cx="${x}" cy="${y}" r="${c===1?4.8:4}"><title>${row[0]} · ${c===1?'World Tokens':'Baseline'} ${row[c].toFixed(1)}%</title></circle>`;
+  }).join('')).join('');
+}
+function detailPlot(rows) {
+  const y = score => 283 - (score-90)*24;
+  let shape = '';
+  for(let n=90;n<=100;n+=2) {
+    shape += `<path class="spoke" d="M58 ${y(n)}H460"/><text class="tick" x="49" y="${y(n)+4}" text-anchor="end">${n}%</text>`;
+  }
+  return shape + rows.map(([label,a,b],i)=>{
+    const x = 111+98*i;
+    return `<g data-point="${i}">
+      <path d="M${x} ${y(a)}V${y(b)}" stroke="#a5a7a4" stroke-width="2"/>
+      <circle class="point m2" cx="${x}" cy="${y(b)}" r="7"/>
+      <circle class="point m1" cx="${x}" cy="${y(a)}" r="5"/>
+      <text class="task-name" x="${x}" y="312" text-anchor="middle">${label}</text></g>`;
+  }).join('');
+}
+function trials(rows) {
+  return rows.map(([label,a,b],i) => {
+    const x = 32 + (i%2)*242;
+    const y = 17 + Math.floor(i/2)*161;
+    const matrices = [a,b].map((rate,method) => {
+      const successes = Math.round(rate * 24 / 100);
+      const left = x + 114*method;
+      return Array.from({length:24},(_,j) =>
+        `<rect x="${left+(j%6)*15}" y="${y+24+Math.floor(j/6)*16}" width="11" height="11" rx="2" fill="${j>=successes?'#dfdfdb':method?'#636b72':'#fa5b12'}"/>`
+      ).join('')+`<text x="${left+42}" y="${y+107}" text-anchor="middle">${successes}/24</text>`;
+    }).join('');
+    return `<g data-point="${i}"><text class="task-name" x="${x+100}" text-anchor="middle" y="${y+6}">${label}</text>${matrices}</g>`;
+  }).join('') + '<text x="245" y="316" text-anchor="middle">One square per trial · filled squares are successes</text>';
+}
+const plotters = {plus:radar,libero:detailPlot,simpler:radar,real:trials};
 function showResults(key) {
-  const suite = suites[key];
-  $('#chart').innerHTML = suite.rows.map(([name, ours, base]) =>
-    `<div class="pair"><span>${name}</span><div class="bars">` +
-    [ours,base].map((value, i) =>
-      `<div class="series" aria-label="${i ? 'Action-only baseline' : 'World Tokens'} ${value.toFixed(1)}%"><i style="--value:${value}%"></i>${value.toFixed(1)}</div>`
-    ).join('') + '</div></div>'
-  ).join('');
-  $('#resultNote').textContent = suite.note;
+  const {rows, note} = suites[key];
+  const chart = $('#chart');
+  const table = rows.map(([name, ours, base],i)=>{
+    // Use trial counts for the R1 Pro deltas before rounding the display.
+    const n = i===rows.length-1 ? 96 : 24;
+    const diff = key === 'real' ? (Math.round(ours*n/100)-Math.round(base*n/100))*100/n : ours-base;
+    const delta = (diff>0?'+':diff<0?'−':'') + Math.abs(diff).toFixed(1);
+    return `<tr data-row="${i}"><th scope="row">${name}</th><td>${base.toFixed(1)}</td><td class="ours">${ours.toFixed(1)}</td><td class="${diff>0?'pos':''}">${delta}</td></tr>`;
+  }).join('');
+  chart.innerHTML = `
+    <div class="plot">
+      <svg viewBox="0 0 490 338" aria-hidden="true">${plotters[key](rows.slice(0,-1))}</svg>
+      <div class="legend"><span>World Tokens</span><span>Action-only baseline</span></div>
+    </div>
+    <div class="scores">
+      <table aria-label="Success rates in percent">
+        <thead><tr><th scope="col">Success (%)</th><th scope="col">Baseline</th><th scope="col">Ours</th><th scope="col">Δ (pp)</th></tr></thead>
+        <tbody>${table}</tbody>
+      </table>
+      <p>${note} <span>Δ in percentage points.</span></p>
+    </div>`;
+  chart.querySelectorAll('[data-row], [data-point]').forEach(el => {
+    const id = el.dataset.row ?? el.dataset.point;
+    const marks = chart.querySelectorAll('[data-row="'+id+'"],[data-point="'+id+'"]');
+    el.onpointerenter = () => marks.forEach(mark => mark.classList.add('current'));
+    el.onpointerleave = () => marks.forEach(mark => mark.classList.remove('current'));
+  });
 }
 group('.results-nav', ({suite}) => showResults(suite));
-showResults('real');
-
+showResults('plus');
+$$('[data-benchmark]').forEach(a => {
+  a.onclick = () => $('[data-suite="'+a.dataset.benchmark+'"]').click();
+});
+$('[data-stage-link]').onclick = () => $('[data-stage=deploy]').click();
 // Each pair shares a clock. The shorter recording holds its last frame.
 const player = $('#player');
-const videos = $$('video');
+const videos = $$('#player video');
 const slider = $('#progress');
 const speed = $('#speed');
 const toggle = $('#toggle');
 const names = ['World Tokens','Action-only baseline'];
-let task = 'banana', camera = 'head', auto = !reduced.matches && !navigator.connection?.saveData;
+const canAutoPlay = !reduced.matches && !navigator.connection?.saveData;
+let task = 'mango', camera = 'wrist', auto = canAutoPlay;
 let visible = false, loaded = false, playing = false, generation = 0;
 let pendingPosition = 0;
 let startTimer;
@@ -110,6 +191,9 @@ const timestamp = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).pad
 function refresh() {
   const total = duration();
   const now = position();
+  videos.forEach(v => {
+    v.closest('.screen').classList.toggle('finished', v.ended);
+  });
   slider.value = total ? 1000 * now / total : 0;
   slider.style.setProperty('--fill', slider.value / 10 + '%');
   slider.setAttribute('aria-valuetext', timestamp(now) + ' of ' + timestamp(total));
@@ -179,8 +263,76 @@ function loadPair(fraction = 0) {
 }
 function describePair() {
   const [name,ours,base] = suites.real.rows.find(row => row[0].toLowerCase() === task);
-  $('#demoNote').textContent = `Selected examples. Across 24 ${name.toLowerCase()} trials per policy, World Tokens succeeded ${ours.toFixed(1)}% of the time and the baseline ${base.toFixed(1)}%.`;
+  $('#failureNote').textContent = failures[task][0];
+  $('#demoNote').textContent = ours === base ? 'These examples show different outcomes. Across 24 mango trials each, both policies succeeded 75.0% of the time.' : `Selected examples. Across 24 ${name.toLowerCase()} trials per policy, World Tokens succeeded ${ours.toFixed(1)}% of the time and the baseline ${base.toFixed(1)}%.`;
 }
+// The two cameras have slightly different start times and durations.
+// Replay each ending from its own timestamp, without extending the footage.
+const replay = $('#reviewDialog');
+const replayViews = $$('#reviewDialog video');
+const failures = {
+  banana: ['The gripper briefly closes beside the banana at 16.2 s in the wrist view.', [14.8,13.2], 16.22],
+  mango: ['At 16.6 s in the wrist view, the gripper closes beside the green mango.', [13.5,13], 16.60],
+  strawberry: ['The baseline gripper closes repeatedly without lifting the strawberry.', [13.5,11], 14.19],
+  lemon: ['The baseline reaches for the green mango instead of the yellow lemon.', [19,17], 21.0]
+};
+let replayId = 0, holdGrasp = false;
+// Hide native overlays only on the still, so the fingers remain visible.
+for (const clip of replayViews) clip.onclick = () => { clip.controls = true; };
+function freezeGrasp() {
+  if (!replay.open || !replayViews.every(clip => clip.readyState >= 1)) return;
+  holdGrasp = false;
+  const [,starts,keyFrame] = failures[task];
+  replayViews.forEach((clip,i) => {
+    clip.pause();
+    clip.controls = false;
+    clip.currentTime = starts[i] + keyFrame - starts[1];
+  });
+}
+replayViews[1].addEventListener('timeupdate', () => {
+  if (holdGrasp && replayViews[1].currentTime >= failures[task][2]) freezeGrasp();
+});
+async function playReview(slow) {
+  const id = ++replayId;
+  holdGrasp = false;
+  await Promise.all(replayViews.map(clip => clip.readyState>=1 ? null :
+    new Promise(resolve => clip.addEventListener('loadedmetadata',resolve,{once:true}))));
+  if (!replay.open || replayId !== id) return;
+  holdGrasp = slow;
+  replayViews.forEach((clip,i) => {
+    clip.controls = true;
+    clip.currentTime = slow ? failures[task][1][i] : 0;
+    clip.playbackRate = slow ? .5 : 1;
+    clip.play().catch(() => {}); // Native controls remain available.
+  });
+}
+$('#review').onclick = async () => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  player.classList.remove('expanded');
+  auto = false;
+  stop();
+  $('#reviewTitle').textContent = 'Baseline replay · ' + task;
+  $('#reviewText').textContent = failures[task][0] + ' Slow replay pauses at the missed grasp.';
+  replayViews.forEach((clip,i) => {
+    clip.src = 'assets/demos/base-' + task + (i ? '-wrist' : '') + '.mp4';
+    clip.preload = 'auto';
+    clip.load();
+  });
+  replay.setAttribute('data-reviewed','');
+  replay.showModal();
+  playReview(true);
+};
+$('#freeze').onclick = freezeGrasp;
+$('#ending').onclick = () => playReview(true);
+$('#fullTrial').onclick = () => playReview(false);
+$('#reviewDialog .icon-button').onclick = () => replay.close();
+replay.onclick = e => {if(e.target===replay) replay.close()};
+replay.onclose = () => {
+  replayId++;
+  holdGrasp = false;
+  replayViews.forEach(clip => clip.pause());
+};
+
 describePair();
 for (const v of videos) {
   v.addEventListener('loadedmetadata', () => {
@@ -194,9 +346,11 @@ for (const v of videos) {
   });
   v.addEventListener('timeupdate', refresh);
   v.addEventListener('ended', () => {
+    refresh();
     if (!playing || !videos.every(clip => clip.ended)) return;
-    seek(0);
-    start();
+    auto = false;
+    stop();
+    refresh();
   });
   v.addEventListener('error', () => {
     stop();
@@ -222,6 +376,8 @@ slider.oninput = () => {
 };
 speed.onchange = () => videos.forEach(v => {v.playbackRate = Number(speed.value);});
 group('.task-list', data => {
+  if (videos.every(v => v.ended) || replay.hasAttribute('data-reviewed')) auto = canAutoPlay;
+  replay.removeAttribute('data-reviewed');
   task = data.task;
   loadPair();
   if (auto) start();
@@ -238,9 +394,9 @@ function visibility() {
   } else if (playing) stop();
 }
 new IntersectionObserver(([entry]) => {
-  visible = entry.isIntersecting;
+  visible = entry.intersectionRatio >= .5 || (entry.isIntersecting && entry.intersectionRect.height >= innerHeight * .6) || !!document.fullscreenElement;
   visibility();
-}, {threshold:0.1}).observe(player);
+}, {threshold:[0,.25,.5,.75,1]}).observe(player);
 document.addEventListener('visibilitychange', visibility);
 $('#full').onclick = async () => {
   if (document.fullscreenElement) return document.exitFullscreen();
