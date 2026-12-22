@@ -145,7 +145,7 @@ video{position:absolute;width:100%;height:100%;object-fit:contain;display:block;
 .footnote{margin-top:18px}
 .footnote .link{color:var(--ink)}
 #player:fullscreen,#player.expanded{inset:0;position:fixed;z-index:20;width:100%;height:100%;display:flex;justify-content:center;flex-direction:column;border-radius:0}
-#player:is(:fullscreen,.expanded) .screen{height:calc(100dvh - 216px);aspect-ratio:auto}
+#player:is(:fullscreen,.expanded) .screen{height:calc(100dvh - 175px);aspect-ratio:auto}
 body:has(#player.expanded){overflow:hidden}
 
 /* Benchmarks and citation */
@@ -255,6 +255,7 @@ footer .logo{font-size:18px}
   .actions .button{height:43px;padding:0 12px;gap:6px;font-size:13px}
   .button .play{width:13px}
   .switch button,.task-list button{padding:8px 11px}
+  .task-select{align-self:stretch}
   .task-list{display:flex;flex-wrap:nowrap;justify-content:space-between;width:100%}
   .task-list button{padding-inline:0;flex:auto;font-size:clamp(11px,3.24vw,14px)}
   .diagram-head{gap:8px;padding-inline:10px}
@@ -337,7 +338,7 @@ footer .logo{font-size:18px}
 }
 @media(max-width:790px) and (orientation:portrait){
   #player:is(:fullscreen,.expanded) .screens{grid-template-columns:1fr}
-  #player:is(:fullscreen,.expanded) .screen{height:calc(50dvh - 127px)}
+  #player:is(:fullscreen,.expanded) .screen{height:calc(50dvh - 103px)}
   #player:is(:fullscreen,.expanded) .video-label{flex-direction:row;justify-content:space-between}
 }
 /* A compact results index, linked to the relevant experiment. */
@@ -375,37 +376,6 @@ footer .logo{font-size:18px}
   .metric svg{width:16px;height:16px}
 }
 @media(max-width:540px){.summary{display:none}}
-
-/* Baseline review */
-.replay-note,.review-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.replay-note{border-top:1px solid var(--hair);font-size:14px;padding:10px 6px;color:#53534f;line-height:1.4}
-.replay-note button{color:var(--dark-accent)}
-#reviewDialog{width:min(1080px,96vw)}
-.review-views{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:16px}
-.review-views video{position:static;display:block;max-height:53dvh;border-radius:10px;background:#141413;aspect-ratio:1}
-.review-views figure+figure video{aspect-ratio:910/512}
-.review-views figcaption{font-size:14px;text-align:center;margin-top:5px}
-#reviewText{margin:12px 0;text-align:center;font-size:15px}
-.review-actions{justify-content:center}
-.review-actions .button{font-size:14px;height:42px}
-@media(max-width:790px){
-  .replay-note,.replay-note button{font-size:12px}
-  .replay-note{padding:8px 2px}
-  #reviewDialog{padding:12px 14px 18px}
-  .review-actions .button{padding:0 9px;font-size:12px;gap:5px}
-  #reviewText{font-size:13px}
-}
-@media(max-width:580px) and (orientation:portrait){
-  .review-views{grid-template-columns:1fr;gap:8px}
-  .review-views video{max-height:28dvh;width:auto;max-width:100%;margin:auto}
-  .review-views figcaption{font-size:12px}
-}
-@media(max-height:460px){
-  #reviewDialog{padding:8px 12px}
-  #reviewDialog .dialog-head{margin:0}
-  .review-views video{max-height:44dvh}
-  #reviewText{font-size:12px;margin:3px 0}
-}
 
 /* Benchmark plots */
 .results-top{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:17px 0 22px}
@@ -521,13 +491,4 @@ footer .logo{font-size:18px}
   .results-nav{width:100%;justify-content:space-between}
   .results-nav button{flex:auto}
   .screen.finished:after{font-size:9px;padding:2px 4px;top:4px;right:4px}
-}
-@media(max-width:540px){
-  .review-actions{gap:5px}
-  .review-actions .button{font-size:11px;padding:0 8px;height:38px}
-  .review-actions svg{display:none}
-}
-@media(max-width:380px){
-  .review-actions .button{font-size:10px;padding:0 5px}
-  .review-actions{gap:4px}
 }

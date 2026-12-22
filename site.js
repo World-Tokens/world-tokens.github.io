@@ -181,7 +181,7 @@ const speed = $('#speed');
 const toggle = $('#toggle');
 const names = ['World Tokens','Action-only baseline'];
 const canAutoPlay = !reduced.matches && !navigator.connection?.saveData;
-let task = 'mango', camera = 'wrist', auto = canAutoPlay;
+let task = 'mango', camera = 'head', auto = canAutoPlay;
 let visible = false, loaded = false, playing = false, generation = 0;
 let pendingPosition = 0;
 let startTimer;
@@ -251,9 +251,9 @@ function loadPair(fraction = 0) {
   videos.forEach((v,i) => {
     const path = 'assets/demos/' + (i ? 'base-' : 'ours-') + task + (camera === 'head' ? '' : '-wrist');
     v.setAttribute('aria-label', names[i] + ', ' + task + ', ' + camera + ' camera');
-    v.poster = path + '.jpg';
+    v.poster = path + '.jpg?v=4';
     v.preload = 'auto';
-    v.src = path + '.mp4';
+    v.src = path + '.mp4?v=4';
     v.defaultPlaybackRate = Number(speed.value);
     v.load();
   });
@@ -263,76 +263,8 @@ function loadPair(fraction = 0) {
 }
 function describePair() {
   const [name,ours,base] = suites.real.rows.find(row => row[0].toLowerCase() === task);
-  $('#failureNote').textContent = failures[task][0];
-  $('#demoNote').textContent = ours === base ? 'These examples show different outcomes. Across 24 mango trials each, both policies succeeded 75.0% of the time.' : `Selected examples. Across 24 ${name.toLowerCase()} trials per policy, World Tokens succeeded ${ours.toFixed(1)}% of the time and the baseline ${base.toFixed(1)}%.`;
+  $('#demoNote').textContent = ours === base ? 'Both policies succeeded in 18 of 24 mango trials (75.0%). The two examples show different outcomes.' : `Selected examples. Across 24 ${name.toLowerCase()} trials per policy, World Tokens succeeded ${ours.toFixed(1)}% of the time and the baseline ${base.toFixed(1)}%.`;
 }
-// The two cameras have slightly different start times and durations.
-// Replay each ending from its own timestamp, without extending the footage.
-const replay = $('#reviewDialog');
-const replayViews = $$('#reviewDialog video');
-const failures = {
-  banana: ['The gripper briefly closes beside the banana at 16.2 s in the wrist view.', [14.8,13.2], 16.22],
-  mango: ['At 16.6 s in the wrist view, the gripper closes beside the green mango.', [13.5,13], 16.60],
-  strawberry: ['The baseline gripper closes repeatedly without lifting the strawberry.', [13.5,11], 14.19],
-  lemon: ['The baseline reaches for the green mango instead of the yellow lemon.', [19,17], 21.0]
-};
-let replayId = 0, holdGrasp = false;
-// Hide native overlays only on the still, so the fingers remain visible.
-for (const clip of replayViews) clip.onclick = () => { clip.controls = true; };
-function freezeGrasp() {
-  if (!replay.open || !replayViews.every(clip => clip.readyState >= 1)) return;
-  holdGrasp = false;
-  const [,starts,keyFrame] = failures[task];
-  replayViews.forEach((clip,i) => {
-    clip.pause();
-    clip.controls = false;
-    clip.currentTime = starts[i] + keyFrame - starts[1];
-  });
-}
-replayViews[1].addEventListener('timeupdate', () => {
-  if (holdGrasp && replayViews[1].currentTime >= failures[task][2]) freezeGrasp();
-});
-async function playReview(slow) {
-  const id = ++replayId;
-  holdGrasp = false;
-  await Promise.all(replayViews.map(clip => clip.readyState>=1 ? null :
-    new Promise(resolve => clip.addEventListener('loadedmetadata',resolve,{once:true}))));
-  if (!replay.open || replayId !== id) return;
-  holdGrasp = slow;
-  replayViews.forEach((clip,i) => {
-    clip.controls = true;
-    clip.currentTime = slow ? failures[task][1][i] : 0;
-    clip.playbackRate = slow ? .5 : 1;
-    clip.play().catch(() => {}); // Native controls remain available.
-  });
-}
-$('#review').onclick = async () => {
-  if (document.fullscreenElement) await document.exitFullscreen();
-  player.classList.remove('expanded');
-  auto = false;
-  stop();
-  $('#reviewTitle').textContent = 'Baseline replay · ' + task;
-  $('#reviewText').textContent = failures[task][0] + ' Slow replay pauses at the missed grasp.';
-  replayViews.forEach((clip,i) => {
-    clip.src = 'assets/demos/base-' + task + (i ? '-wrist' : '') + '.mp4';
-    clip.preload = 'auto';
-    clip.load();
-  });
-  replay.setAttribute('data-reviewed','');
-  replay.showModal();
-  playReview(true);
-};
-$('#freeze').onclick = freezeGrasp;
-$('#ending').onclick = () => playReview(true);
-$('#fullTrial').onclick = () => playReview(false);
-$('#reviewDialog .icon-button').onclick = () => replay.close();
-replay.onclick = e => {if(e.target===replay) replay.close()};
-replay.onclose = () => {
-  replayId++;
-  holdGrasp = false;
-  replayViews.forEach(clip => clip.pause());
-};
-
 describePair();
 for (const v of videos) {
   v.addEventListener('loadedmetadata', () => {
@@ -376,8 +308,7 @@ slider.oninput = () => {
 };
 speed.onchange = () => videos.forEach(v => {v.playbackRate = Number(speed.value);});
 group('.task-list', data => {
-  if (videos.every(v => v.ended) || replay.hasAttribute('data-reviewed')) auto = canAutoPlay;
-  replay.removeAttribute('data-reviewed');
+  if (videos.every(v => v.ended)) auto = canAutoPlay;
   task = data.task;
   loadPair();
   if (auto) start();

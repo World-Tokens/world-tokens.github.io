@@ -25,8 +25,8 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/geist.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/reader.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/reader-italic.woff2">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="site.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="site.js?v=4"></script>
 </head>
 <body>
 <svg class="icons" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -181,7 +181,7 @@
       <div class="kicker">02 <span>/</span> Real robot demos</div>
       <div class="heading">
         <h2 id="demo-title">On the <em>R1 Pro.</em></h2>
-        <p>Each pair starts with the same instruction and layout. Watch the Galaxea R1 Pro from the wrist or head camera. Use “Review failure” to see where the baseline misses.</p>
+        <p>The Galaxea R1 Pro must place the named fruit in the basket. Each pair shows two trials of the same task. Fruit positions and orientations vary between trials.</p>
       </div>
       <div class="demo-nav">
         <div class="task-select"><div class="mini">Pick and place</div><div role="group" aria-label="Fruit to pick" class="task-list">
@@ -192,55 +192,38 @@
         </div>
         </div>
         <div class="switch" id="cameras" role="group" aria-label="Camera view">
-          <button data-view="head" aria-pressed="false">Head camera</button>
-          <button data-view="wrist" aria-pressed="true">Wrist camera</button>
+          <button data-view="head" aria-pressed="true">Head camera</button>
+          <button data-view="wrist" aria-pressed="false">Wrist camera</button>
         </div>
       </div>
       </div>
       <div class="demo-content">
-      <figure id="player" data-view="wrist">
+      <figure id="player" data-view="head">
         <div class="screens">
           <div>
-            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/ours-mango-wrist.jpg" aria-label="World Tokens, mango, wrist camera"></video></div>
+            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/ours-mango.jpg?v=4" aria-label="World Tokens, mango, head camera"></video></div>
             <div class="video-label"><b>World Tokens</b><span class="outcome">Success</span></div>
           </div>
           <div>
-            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/base-mango-wrist.jpg" aria-label="Action-only baseline, mango, wrist camera"></video></div>
+            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/base-mango.jpg?v=4" aria-label="Action-only baseline, mango, head camera"></video></div>
             <div class="video-label"><b>Action-only baseline</b><span class="outcome">Failure</span></div>
           </div>
-        </div>
-        <div class="replay-note">
-          <span id="failureNote"></span>
-          <button class="link" id="review"><svg><use href="#restart"/></svg>Review failure</button>
         </div>
         <div class="controls">
           <button id="toggle" class="icon-button" aria-label="Play videos"><svg><use href="#play"/></svg></button>
           <button id="reset" class="icon-button" aria-label="Restart videos"><svg><use href="#restart"/></svg></button>
           <input aria-label="Position in videos" type="range" min="0" max="1000" value="0" id="progress">
-          <output id="time" for="progress">0:00 / 0:31</output>
+          <output id="time" for="progress">0:00 / 0:24</output>
           <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
           <button class="icon-button" aria-label="Full screen" id="full"><svg><use href="#expand"/></svg></button>
         </div>
       </figure>
       <div class="footnote"><p id="demoNote" aria-live="polite"></p><a class="link" href="#results" data-benchmark="real">All results ↓</a></div>
-      <noscript><p>Play the mango trial with <a href="assets/demos/ours-mango-wrist.mp4">World Tokens</a> or the <a href="assets/demos/base-mango-wrist.mp4">baseline</a>.</p></noscript>
+      <noscript><p>Play the mango trial with <a href="assets/demos/ours-mango.mp4?v=4">World Tokens</a> or the <a href="assets/demos/base-mango.mp4?v=4">baseline</a>.</p></noscript>
       </div>
     </div>
   </section>
 
-  <dialog id="reviewDialog" aria-labelledby="reviewTitle">
-    <div class="dialog-head"><h3 id="reviewTitle">Baseline replay</h3><button class="icon-button" aria-label="Close replay"><svg><use href="#close"/></svg></button></div>
-    <div class="review-views">
-      <figure><video controls preload="none" playsinline muted aria-label="Baseline from head camera"></video><figcaption>Head camera</figcaption></figure>
-      <figure><video controls preload="none" playsinline muted aria-label="Baseline from wrist camera"></video><figcaption>Wrist camera</figcaption></figure>
-    </div>
-    <p id="reviewText"></p>
-    <div class="review-actions">
-      <button class="button filled" id="ending"><svg><use href="#restart"/></svg>Replay · 0.5×</button>
-      <button class="button" id="freeze">Key frame</button>
-      <button class="button" id="fullTrial">Full trial · 1×</button>
-    </div>
-  </dialog>
   <section class="section wrap" id="results" aria-labelledby="results-title">
     <div class="kicker">03 <span>/</span> Results<a href="#robotwin" class="mobile-rt">RoboTwin 2.0 ↓</a></div>
     <div class="results-top">
