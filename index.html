@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>World Tokens — Enhancing Embodied Policies with Training-Time World Modeling</title>
+  <meta name="description" content="World Tokens trains robots to predict future scenes and choose actions through the same 256 tokens. Explore the architecture, real robot videos, and benchmark results.">
+  <link rel="canonical" href="https://world-tokens.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="World Tokens">
+  <meta property="og:description" content="Enhancing Embodied Policies with Training-Time World Modeling">
+  <meta property="og:url" content="https://world-tokens.github.io/">
+  <meta property="og:image" content="https://world-tokens.github.io/assets/design/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="citation_title" content="World Tokens: Enhancing Embodied Policies with Training-Time World Modeling">
+  <meta name="citation_author" content="Tang, Qu">
+  <meta name="citation_author" content="Zhuang, Benhui">
+  <meta name="citation_author" content="Yuan, Bo">
+  <meta name="citation_author" content="Yu, Xue">
+  <meta name="citation_author" content="Guo, Longteng">
+  <meta name="citation_author" content="Feng, Junlan">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2608.09730">
+  <link rel="icon" type="image/svg+xml" href="assets/design/mark.svg">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/geist.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/reader.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/reader-italic.woff2">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+<svg class="icons" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5.5 5H19v13.5"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.94a1 1 0 0 1 1.5-.87l12.2 7.07a1 1 0 0 1 0 1.72L7.5 19.93A1 1 0 0 1 6 19.07Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="quote" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 5h8.5v8.4c0 4-2.6 6.5-7 6.6v-3c2.3-.3 3.5-1.5 3.5-3.5H2zm12 0h8v8.4c0 4-2.6 6.5-7 6.6v-3c2.3-.3 3.5-1.5 3.5-3.5H14Z"/></symbol>
+  <symbol id="arch" viewBox="0 0 24 24"><path d="M4 2.5 19.6 21M19 3 4 20.5M7 2.5l10 13.7" stroke-width="2.15"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></symbol>
+  <symbol id="restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3.6 10a8.6 8.6 0 1 1 .6 6"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+</svg>
+<a class="skip" href="#overview">Skip to main content</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#overview"><img src="assets/design/mark.svg" alt="" width="32" height="32">World Tokens</a>
+    <nav id="nav" aria-label="Main">
+      <a href="#overview" aria-current="location">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#demos">Demos</a>
+      <a href="#results">Results</a>
+      <a href="#analysis">Attention</a>
+    </nav>
+    <a class="button cite" href="#citation"><svg><use href="#quote"/></svg>Cite</a>
+    <button id="navToggle" class="icon-button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+  </div>
+</header>
+<main>
+  <section id="overview" class="wrap" aria-labelledby="title">
+    <div class="hero">
+      <div class="intro">
+        <div class="kicker">Robot Learning <span>/</span> 2026</div>
+        <h1 id="title">World <em>Tokens</em></h1>
+        <p class="subtitle">Enhancing Embodied Policies<br>with Training-Time World Modeling</p>
+        <div class="byline">
+          <div class="authors"><span>Qu Tang</span> <span>Benhui Zhuang</span> <span>Bo Yuan<sup title="Corresponding author" aria-label="Corresponding author">†</sup></span> <span>Xue Yu</span> <span>Longteng Guo</span> <span>Junlan Feng</span></div>
+          <div class="orgs">JIUTIAN Research <i></i> Zhongguancun Academy</div>
+        </div>
+        <div class="actions">
+          <a class="button filled" href="https://arxiv.org/pdf/2608.09730" target="_blank" rel="noopener"><svg><use href="#doc"/></svg>Paper<svg class="arrow"><use href="#arrow"/></svg></a>
+          <a class="button" href="https://arxiv.org/abs/2608.09730" target="_blank" rel="noopener"><svg><use href="#arch"/></svg>arXiv<svg class="arrow"><use href="#arrow"/></svg></a>
+          <a class="button" href="#demos"><svg class="play"><use href="#play"/></svg>Watch demos</a>
+        </div>
+      </div>
+      <div class="visual" aria-hidden="true">
+        <img src="assets/design/arm.webp" width="1402" height="1122" fetchpriority="high" alt="">
+        <div class="dust"></div>
+      </div>
+    </div>
+    <dl class="stats" aria-label="Key results">
+      <div><dt><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5"/></svg>LIBERO</dt><dd>98.2<span>%</span></dd></div>
+      <div><dt><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>SIMPLER · WidowX</dt><dd>71.5<span>%</span></dd></div>
+      <div><dt><svg viewBox="0 0 24 24"><path d="M3 21h12m-10 0 2-6h4l2 6M8 10l-1 5m4 0 .6-5m1.7-3H18m-5.4-3L19 4l1 3m-2 0-2 3 2 2m2-5 2 3-1 2"/><circle cx="9" cy="6" r="4"/><circle cx="9" cy="6" r=".8"/></svg>Real Robot · R1 Pro</dt><dd>76.0<span>%</span></dd></div>
+      <div><dt><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.3"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-2 2-2"/></svg>Latency per chunk</dt><dd>62<span>ms</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap section" id="method" aria-labelledby="method-title">
+    <div class="kicker">01 <span>/</span> Method</div>
+    <div class="heading">
+      <h2 id="method-title">Learning to act by<br>predicting <em>what’s next.</em></h2>
+      <p>How can a robot learn from video prediction without generating video every time it moves? The World Adapter turns camera views and an instruction into <strong>256 world tokens</strong>. A video model helps shape those tokens during training, then we remove it for deployment.</p>
+    </div>
+    <figure class="architecture">
+      <div class="diagram-head">
+        <div class="switch" role="group" aria-label="Architecture stage" id="stages">
+          <button aria-pressed="true" data-stage="train">Training</button>
+          <button aria-pressed="false" data-stage="deploy">Deployment</button>
+        </div>
+        <button id="openFig" class="link">Full diagram <svg><use href="#expand"/></svg></button>
+      </div>
+      <div class="pipeline">
+        <div class="node">
+          <div class="glyph"><img src="assets/method/obs.png" width="86" height="86" alt="A simulated robot above two moka pots" loading="lazy"></div>
+          <div><b>Observation</b><small>“Put both moka pots <br>on the stove.”</small></div>
+        </div>
+        <div class="flow"></div>
+        <div class="node">
+          <div class="glyph">
+            <svg viewBox="0 0 120 110" aria-hidden="true">
+              <defs>
+                <pattern id="mesh" x="0" y="0" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="currentColor" stroke="none"/></pattern>
+                <g id="sheet" stroke-width="1.1" stroke-linejoin="round">
+                  <path d="m12 29 48-24 48 24v6L60 59 12 35Z" fill="currentColor"/>
+                  <path d="M12 29 60 53v6L12 35Z" fill="var(--shade)"/>
+                  <path d="M12 29 60 5 108 29 60 53Z" fill="var(--top)"/>
+                  <path d="M12 29 60 5 108 29 60 53Z" fill="url(#mesh)" stroke="none"/>
+                </g>
+              </defs>
+              <g class="sheets"><use href="#sheet" y="40"/><use href="#sheet" y="28"/><use href="#sheet" y="16"/><use href="#sheet" y="4"/></g>
+            </svg>
+          </div>
+          <div><b>Vision-language model</b><small>Qwen3-VL · 2B</small></div>
+        </div>
+        <div class="flow"></div>
+        <div class="node core">
+          <div class="glyph">
+            <svg viewBox="0 0 120 110" aria-hidden="true">
+              <path d="M12 29v49M108 29v49M60 53v51" stroke-dasharray="3 4" stroke-width="1" stroke="#a49f9b"/>
+              <g class="sheets"><use href="#sheet" y="45"/><use href="#sheet" y="23"/><use href="#sheet"/></g>
+            </svg>
+          </div>
+          <div><b>World Adapter</b><small>256 world tokens</small></div>
+        </div>
+        <div class="fork" aria-hidden="true"><i></i><i class="video-branch"></i></div>
+        <div class="outputs">
+          <div class="out">
+            <div><b>Action expert</b><small>8 actions per chunk</small></div>
+            <svg viewBox="0 0 100 60" aria-hidden="true">
+              <path d="M0 30H100M0 14H100M0 46H100" stroke="#dbd9d5" stroke-dasharray="2 3" stroke-width="1"/>
+              <path d="M0 37Q18 36 22 16T44 33T72 26T100 18" stroke="#979792"/>
+              <path d="M0 15Q13 13 21 36T48 29T73 33T100 42" stroke="#252522"/>
+              <path d="M0 45Q18 47 25 32T54 35T75 28T100 18" stroke="#ff5b13"/>
+            </svg>
+          </div>
+          <div class="out video-branch">
+            <div><b>Video world model</b><small>Future frames</small></div>
+            <div class="frames" aria-hidden="true">
+              <img src="assets/method/fut_1.png" alt="" loading="lazy"><img src="assets/method/fut_2.png" alt="" loading="lazy"><img src="assets/method/fut_3.png" alt="" loading="lazy">
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption aria-live="polite" id="stageNote">Both branches learn from the same tokens. The action expert gets all visual and language information through them. The video model also gets a coarse edge map of the scene.</figcaption>
+    </figure>
+    <dialog id="figure" aria-label="Detailed architecture">
+      <div class="dialog-head">World Tokens architecture<button class="icon-button" aria-label="Close diagram"><svg><use href="#close"/></svg></button></div>
+      <a href="assets/method/architecture.webp" target="_blank" rel="noopener"><img src="assets/method/architecture.webp" loading="lazy" width="2280" height="1056" alt="Detailed training and deployment paths. Open full resolution in a new tab."></a>
+    </dialog>
+  </section>
+
+  <section id="demos" class="demo section" aria-labelledby="demo-title">
+    <div class="wrap">
+      <div class="demo-side">
+      <div class="kicker">02 <span>/</span> Real robot demos</div>
+      <div class="heading">
+        <h2 id="demo-title">On the <em>R1 Pro.</em></h2>
+        <p>The Galaxea R1 Pro gets the same instruction and starting layout in each pair. Choose a fruit to compare attempts, or switch to the wrist camera for a closer look.</p>
+      </div>
+      <div class="demo-nav">
+        <div class="task-select"><div class="mini">Pick and place</div><div role="group" aria-label="Fruit to pick" class="task-list">
+          <button data-task="banana" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3h3l.5 4.5c4.8 8.8-6.3 17.6-16 12.3l.4-2.1c7 .7 13.6-5.7 13.1-10.5Z"/><path d="M7 19C13 18 17 15 18 10"/></svg>Banana</button>
+          <button data-task="mango" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 6c-3-1-7 .3-8.4 4S6 15 3.6 17c-1 1-.6 3 2.4 4 7 2.2 16-3 15-10-.2-2.5-2.2-4.5-5-5Zm1-1 1-3m-3 3C13 1 8 1 6 2c2 4 5 5 9 3Z"/></svg>Mango</button>
+          <button data-task="strawberry" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 7c-6-1-10 1-7.5 6C6 18 9 22 12 22s6-4 8.5-9C23 8 18 6 13 7m-1 0L8 9m4-2 4 2M12 7l-2-5m2 5L6 4m6 3 5-4M8 12v.5m4-1v.5m4 0v.5m-6 3v.5m4-.5v.5"/></svg>Strawberry</button>
+          <button data-task="lemon" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 4c-6-.3-13 4-13 12-2 2-.8 5 2.5 4.5C13 21.2 21 16 20 8c2.7-3.2.5-6-3-4ZM8 13q1-3 4-4"/></svg>Lemon</button>
+        </div>
+        </div>
+        <div class="switch" id="cameras" role="group" aria-label="Camera view">
+          <button data-view="head" aria-pressed="true">Head camera</button>
+          <button data-view="wrist" aria-pressed="false">Wrist camera</button>
+        </div>
+      </div>
+      </div>
+      <div class="demo-content">
+      <figure id="player" data-view="head">
+        <div class="screens">
+          <div>
+            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/ours-banana.jpg" aria-label="World Tokens, banana, head camera"></video></div>
+            <div class="video-label"><b>World Tokens</b><span class="outcome">Success</span></div>
+          </div>
+          <div>
+            <div class="screen"><video playsinline muted preload="none" poster="assets/demos/base-banana.jpg" aria-label="Action-only baseline, banana, head camera"></video></div>
+            <div class="video-label"><b>Action-only baseline</b><span class="outcome">Failure</span></div>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="toggle" class="icon-button" aria-label="Play videos"><svg><use href="#play"/></svg></button>
+          <button id="reset" class="icon-button" aria-label="Restart videos"><svg><use href="#restart"/></svg></button>
+          <input aria-label="Position in videos" type="range" min="0" max="1000" value="0" id="progress">
+          <output id="time" for="progress">0:00 / 0:38</output>
+          <select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option></select>
+          <button class="icon-button" aria-label="Full screen" id="full"><svg><use href="#expand"/></svg></button>
+        </div>
+      </figure>
+      <div class="footnote"><p id="demoNote" aria-live="polite"></p><a class="link" href="#results">All results ↓</a></div>
+      <noscript><p>Play the banana trial with <a href="assets/demos/ours-banana.mp4">World Tokens</a> or the <a href="assets/demos/base-banana.mp4">baseline</a>.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="results" aria-labelledby="results-title">
+    <div class="kicker">03 <span>/</span> Results</div>
+    <div class="heading">
+      <h2 id="results-title">From simulation<br>to the <em>real world.</em></h2>
+      <p>World Tokens completed <strong>73 of 96 trials</strong> on the R1 Pro, compared with 57 for the action-only baseline. Both policies used the same 2B backbone, training data and optimization schedule.</p>
+    </div>
+    <div class="results-nav" role="group" aria-label="Choose benchmark">
+      <button data-suite="real" aria-pressed="true">R1 Pro</button>
+      <button data-suite="libero" aria-pressed="false">LIBERO</button>
+      <button data-suite="plus" aria-pressed="false">LIBERO-Plus</button>
+      <button data-suite="simpler" aria-pressed="false">SIMPLER</button>
+    </div>
+    <figure class="results-figure">
+      <div class="chart-head"><b>Success rate (%)</b><div class="legend"><span>World Tokens</span><span>Action-only baseline</span></div></div>
+      <div id="chart" aria-live="polite"></div>
+      <figcaption id="resultNote"></figcaption>
+    </figure>
+    <noscript>World Tokens achieved 98.2% on LIBERO, 75.3% on LIBERO-Plus, 71.5% on SIMPLER-WidowX, and 76.0% on R1 Pro.</noscript>
+  </section>
+
+  <section class="wrap analysis" aria-labelledby="analysis-title" id="analysis">
+    <div class="analysis-copy">
+      <div class="kicker">04 <span>/</span> Attention</div>
+      <h2 id="analysis-title">Where the robot <em>looks.</em></h2>
+      <p>In this LIBERO-Long episode, the robot must put two cans in a basket. Step through the sequence to see how the strongest attention on the target shifts from the alphabet soup to the basket, then to the tomato sauce.</p>
+      <div class="timeline" role="group" aria-label="Step in the episode">
+        <button aria-pressed="true" data-step="0">01</button>
+        <button aria-pressed="false" data-step="1">02</button>
+        <button aria-pressed="false" data-step="2">03</button>
+        <button aria-pressed="false" data-step="3">04</button>
+        <button aria-pressed="false" data-step="4">05</button>
+      </div>
+      <div class="phase" aria-live="polite">Approaching the alphabet soup</div>
+    </div>
+    <figure class="maps">
+      <div class="map-row">
+        <div><img width="224" height="224" src="assets/attention/ours-0.webp" alt="World Tokens attention on the soup can" loading="lazy"><div><b>World Tokens</b><span>67.3%</span></div></div>
+        <div><img width="224" height="224" src="assets/attention/ab-0.webp" alt="Attention without video training" loading="lazy"><div><b>Without video loss</b><span>9.2%</span></div></div>
+      </div>
+      <figcaption>Both models keep the World Adapter. For each step, we select the map that gives the target the largest share of attention and report that share. Warmer colors indicate more attention on a shared scale.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section wrap citation" id="citation" aria-labelledby="citation-title">
+    <div>
+      <div class="kicker">05 <span>/</span> Citation</div>
+      <h2 id="citation-title">Cite this <em>work.</em></h2>
+      <a class="link" href="https://arxiv.org/abs/2608.09730" rel="noopener" target="_blank">arXiv:2608.09730 <svg><use href="#arrow"/></svg></a>
+    </div>
+    <div class="bib">
+      <div><span>BibTeX</span><button id="copyBib" class="link"><svg><use href="#copy"/></svg><span aria-live="polite">Copy</span></button></div>
+      <pre><code id="bibtex">@misc{tang2026worldtokens,
+  title = {World Tokens: Enhancing Embodied Policies
+           with Training-Time World Modeling},
+  author = {Qu Tang and Benhui Zhuang and Bo Yuan
+            and Xue Yu and Longteng Guo and Junlan Feng},
+  year = {2026},
+  eprint = {2608.09730},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2608.09730}
+}</code></pre>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <a class="logo" href="#overview"><img width="26" height="26" src="assets/design/mark.svg" alt="">World Tokens</a>
+  <a class="link" href="#overview">Back to top <svg><use href="#up"/></svg></a>
+</footer>
+</body>
+</html>
