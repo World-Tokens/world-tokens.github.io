@@ -1,6 +1,6 @@
 # World Tokens
 
-[Project page](https://world-tokens.github.io/) · [Paper](https://arxiv.org/abs/2608.09730)
+[Project page](https://world-tokens.github.io/) · [Paper](https://openreview.net/forum?id=tEwr6dq6X9)
 
 **World Tokens: Enhancing Embodied Policies with Training-Time World Modeling**
 
