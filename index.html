@@ -32,6 +32,7 @@
 <svg class="icons" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5.5 5H19v13.5"/></symbol>
   <symbol id="doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h6"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.48.09.65-.21.65-.46v-1.8c-2.65.58-3.21-1.12-3.21-1.12-.44-1.1-1.08-1.39-1.08-1.39-.88-.6.07-.59.07-.59.98.07 1.5 1 1.5 1 .87 1.5 2.29 1.07 2.85.82.09-.63.34-1.07.62-1.32-2.12-.24-4.35-1.06-4.35-4.72 0-1.04.37-1.89.99-2.56-.1-.24-.43-1.21.09-2.52 0 0 .81-.26 2.62.98a9.1 9.1 0 0 1 4.78 0c1.81-1.24 2.62-.98 2.62-.98.52 1.31.19 2.28.09 2.52.62.67.99 1.52.99 2.56 0 3.67-2.24 4.48-4.37 4.71.34.29.65.86.65 1.73v2.56c0 .25.17.55.66.46A9.5 9.5 0 0 0 12 2.5Z"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.94a1 1 0 0 1 1.5-.87l12.2 7.07a1 1 0 0 1 0 1.72L7.5 19.93A1 1 0 0 1 6 19.07Z" fill="currentColor"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
   <symbol id="quote" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 5h8.5v8.4c0 4-2.6 6.5-7 6.6v-3c2.3-.3 3.5-1.5 3.5-3.5H2zm12 0h8v8.4c0 4-2.6 6.5-7 6.6v-3c2.3-.3 3.5-1.5 3.5-3.5H14Z"/></symbol>
@@ -72,6 +73,7 @@
         <div class="actions">
           <a class="button filled" href="https://openreview.net/pdf?id=tEwr6dq6X9" target="_blank" rel="noopener"><svg><use href="#doc"/></svg>Paper<svg class="arrow"><use href="#arrow"/></svg></a>
           <a class="button" href="https://openreview.net/forum?id=tEwr6dq6X9" target="_blank" rel="noopener"><svg><use href="#review"/></svg>OpenReview<svg class="arrow"><use href="#arrow"/></svg></a>
+          <a class="button" href="https://github.com/Autonomous-Agent-Team/WorldTokens" target="_blank" rel="noopener"><svg><use href="#github"/></svg>GitHub<svg class="arrow"><use href="#arrow"/></svg></a>
           <a class="button" href="#demos"><svg class="play"><use href="#play"/></svg>Watch demos</a>
         </div>
       </div>
@@ -92,10 +94,6 @@
       <a href="#results" data-benchmark="simpler">
         <span class="metric"><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>SIMPLER · WidowX</span>
         <span class="score">71.5<small>%</small></span>
-      </a>
-      <a href="#results" data-benchmark="real">
-        <span class="metric"><svg viewBox="0 0 24 24"><path d="M7 21h10M12 17v4M8 13l4-8 4 5 3-2"/><circle cx="12" cy="5" r="2"/><circle cx="8" cy="13" r="2"/></svg>Real robot · R1 Pro</span>
-        <span class="score">76.0<small>%</small></span>
       </a>
       <a href="#results" data-benchmark="latency">
         <span class="metric"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.3"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-2 2-2"/></svg>Latency per chunk</span>
@@ -227,7 +225,7 @@
           <button class="icon-button" aria-label="Full screen" id="full"><svg><use href="#expand"/></svg></button>
         </div>
       </figure>
-      <div class="footnote"><p id="demoNote" aria-live="polite"></p><a class="link" href="#results" data-benchmark="real">All results ↓</a></div>
+      <div class="footnote"><p id="demoNote" aria-live="polite"></p><a class="link" href="#results">Benchmark results ↓</a></div>
       <noscript><p>Play the strawberry trial with <a href="assets/demos/ours-strawberry.mp4?v=5">World Tokens</a> or the <a href="assets/demos/base-strawberry.mp4?v=5">baseline</a>.</p></noscript>
       </div>
     </div>
@@ -241,14 +239,13 @@
         <button data-suite="plus" aria-pressed="true">LIBERO-Plus</button>
         <button data-suite="libero" aria-pressed="false">LIBERO</button>
         <button data-suite="simpler" aria-pressed="false">SIMPLER</button>
-        <button data-suite="real" aria-pressed="false">R1 Pro</button>
         <button data-suite="latency" aria-pressed="false">Latency</button>
         <button data-suite="ablation" aria-pressed="false">Ablations</button>
         <a href="#robotwin">RoboTwin 2.0 ↓</a>
       </div>
     </div>
     <div id="chart" aria-live="polite"></div>
-    <noscript>World Tokens achieved 98.2% on LIBERO, 75.3% on LIBERO-Plus, 71.5% on SIMPLER-WidowX, and 76.0% on R1 Pro.</noscript>
+    <noscript>World Tokens achieved 98.2% on LIBERO, 75.3% on LIBERO-Plus, and 71.5% on SIMPLER-WidowX.</noscript>
 
     <article class="rt" id="robotwin" aria-labelledby="rt-title">
       <div class="rt-heading">
