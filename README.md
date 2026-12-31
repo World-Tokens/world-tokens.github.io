@@ -1,6 +1,6 @@
 # World Tokens
 
-[Project page](https://world-tokens.github.io/) · [Paper](https://openreview.net/forum?id=tEwr6dq6X9)
+[Project page](https://world-tokens.github.io/) · [Paper](https://openreview.net/forum?id=tEwr6dq6X9) · [GitHub](https://github.com/Autonomous-Agent-Team/WorldTokens) · [Hugging Face](https://huggingface.co/redherring21/WorldTokens) · [ModelScope](https://modelscope.cn/models/redherringcn/WorldTokens)
 
 **World Tokens: Enhancing Embodied Policies with Training-Time World Modeling**
 

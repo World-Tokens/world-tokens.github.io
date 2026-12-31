@@ -55,7 +55,7 @@ h1 em{color:#f65b14;letter-spacing:-.032em}
 sup{line-height:0;font-size:70%;margin-left:2px;color:var(--dark-accent)}
 .orgs{gap:12px;font-size:15px;color:var(--muted);margin-top:3px}
 .orgs i{height:4px;width:4px;border-radius:50%;background:#a4a4a0}
-.actions{gap:12px}
+.actions{gap:10px 12px;flex-wrap:wrap;max-width:596px}
 
 @font-face{font-family:Reader;src:url(assets/fonts/reader.woff2) format('woff2');font-weight:200 800;font-display:swap}
 @font-face{font-family:Reader;src:url(assets/fonts/reader-italic.woff2) format('woff2');font-style:italic;font-weight:200 800;font-display:swap}
@@ -200,6 +200,7 @@ footer .logo{font-size:18px}
   .intro{width:100%;text-align:center}
   .kicker{font-size:11px;gap:10px}
   .intro .kicker,.actions,.orgs{justify-content:center}
+  .actions{max-width:none}
   .intro .kicker:before{display:none}
   .intro .kicker span{color:var(--accent)}
   h1{font-size:min(14.5vw,85px);margin:18px 0 3px}
